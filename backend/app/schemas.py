@@ -5,10 +5,17 @@ from typing import Generic, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field, EmailStr
 
-
-# -----------------错误结构相关Schema-----------------------------
 T = TypeVar("T")
 
+# -----------------分页 Schema-----------------------------
+class PageOut(BaseModel, Generic[T]):
+    """通用分页信封：items + total 是前端画页码的最小集合。"""
+    items: list[T]
+    total: int
+    skip: int
+    limit: int
+
+# -----------------响应 + 异常 Schema-----------------------------
 class ApiResponse(BaseModel, Generic[T]):
     code: int = 0
     message: str = 'ok'
@@ -19,8 +26,7 @@ class ErrorResponse(BaseModel):
     message: str
     data: None = None
 
-# -----------------鉴权相关Schema-----------------------------
-
+# -----------------鉴权 Schema-----------------------------
 class UserRegister(BaseModel):
     email: EmailStr
     password: str = Field(min_length=6, max_length=72)
@@ -36,8 +42,7 @@ class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
 
-# ----------------- Entry相关Schema-----------------------------
-
+# ----------------- Entry Schema-----------------------------
 class Mood(StrEnum):
     """继承 str 才能被 JSON 正确序列化。"""
     GREAT = "great"

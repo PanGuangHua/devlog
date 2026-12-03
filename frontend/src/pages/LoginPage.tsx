@@ -48,7 +48,7 @@ function LoginPage() {
     try {
       const ok = await login(form.username.trim(), form.password.trim())
       if(!ok) return
-      const from = (location.state as { from?: string } | null)?.from ?? '/tasks'
+      const from = (location.state as { from?: string } | null)?.from ?? '/'
       navigate(from, { replace: true })
     } finally {
       setSubmitting(false)
@@ -91,7 +91,7 @@ function LoginPage() {
               T
             </div>
             <span className="text-base font-semibold tracking-wide text-gray-100">
-              TaskBoard
+              DevLog
             </span>
           </div>
 

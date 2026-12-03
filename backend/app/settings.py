@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "DevLog API"
-    app_version: str = "0.3.0"
+    app_version: str = "1.0.0"
     app_description: str = "开发者日报应用后端-Token版"
     database_url: str = DATABASE_URL
     jwt_secret: str = "dev-only-secret-change-me"

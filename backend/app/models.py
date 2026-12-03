@@ -38,7 +38,6 @@ class Entry(Base):
         DateTime(timezone=True), 
         default=utcnow,
     )
-    # ↓ 新增
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=utcnow,

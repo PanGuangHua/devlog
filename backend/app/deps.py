@@ -40,17 +40,3 @@ async def get_current_user(
 def get_admin_user(user: User = Depends(get_current_user)) -> User :
     """子依赖示例：将来加 role 字段后在这里判断。"""
     pass
-
-class Pagination:
-    """分页参数依赖：字段仍会展开到 /docs 的接口参数里。"""
-    def __init__(
-        self, 
-        page: int = Query(default=1, ge=1, description="页码，从 1 开始"),
-        size: int = Query(default=10, ge=1, le=100, description="每页条数")
-    ) -> None:
-        self.page = page
-        self.size = size
-
-    @property
-    def offset(self) -> int:
-        return (self.page - 1) * self.size

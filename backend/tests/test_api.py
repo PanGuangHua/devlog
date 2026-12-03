@@ -75,8 +75,27 @@ def test_create_and_list_entry(client):
 
     listed = client.get("/api/entries", headers=auth(token))
     assert listed.status_code == 200
-    assert len(listed.json()) == 1
-    assert listed.json()[0]["title"] ==  "第一条"
+    body = listed.json()
+    assert body["total"] == 1
+    assert body["items"][0]["title"] == "第一条"
+    assert body["skip"] == 0 and body["limit"] == 10
+
+
+def test_list_pagination_and_tag(client):
+    register(client)
+    token = login(client)
+    h = auth(token)
+    for i in range(3):
+        client.post("/api/entries", json={"title": f"t{i}", "content": "x",
+            "tags": ["react"] if i else ["vue"], "mood": "ok"}, headers=h)
+    p1 = client.get("/api/entries?skip=0&limit=2", headers=h).json()
+    assert len(p1["items"]) == 2 and p1["total"] == 3
+    p2 = client.get("/api/entries?skip=2&limit=2", headers=h).json()
+    assert len(p2["items"]) == 1
+    tagged = client.get("/api/entries?tag=react", headers=h).json()
+    assert tagged["total"] == 2
+    assert all("react" in e["tags"] for e in tagged["items"])
+
 
 def test_update_requires_auth(client):
     """PATCH 不带 token，应返回 401（防止未授权修改）。"""

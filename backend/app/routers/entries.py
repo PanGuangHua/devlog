@@ -4,20 +4,20 @@
 - 薄业务校验：归属校验、存在性校验
 - 数据访问：直接使用 Session（业务简单，暂不抽 service/repository）
 """
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query, Response
 
-from sqlalchemy import select
+from sqlalchemy import String, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from ..deps import get_current_user, get_db, Pagination
+from ..deps import get_current_user, get_db
 from ..models import Entry, User
-from ..schemas import EntryCreate, EntryOut, EntryUpdate
+from ..schemas import EntryCreate, EntryOut, EntryUpdate, PageOut
 
 router = APIRouter(prefix="/api/entries", tags=["entries"])
 def to_out(entry: Entry, owner_email: str | None = None) -> EntryOut:
     """ ORM 对象 → 对外模型。owner 取邮箱，绝不暴露 hashed_password。
-        注意：async 下不能靠 lazy load 拿 entry.owner，必须外部传入或预加载。
+        注意：async 下不能靠 lazy load 拿 entry.owner，必须外部传入或预加载:同一份 conditions 既算 total 又查 items
     """
     return EntryOut(
         id=entry.id,
@@ -42,23 +42,34 @@ async def create_entry(
     await db.refresh(entry)  # 重新从库里加载该对象最新值(自增 id / created_at)
     return to_out(entry, owner_email=user.email)     # 显式传，避免 lazy load
 
-@router.get("", response_model=list[EntryOut])
+@router.get("", response_model=PageOut[EntryOut])
 async def list_entries(
-    pagination: Pagination = Depends(Pagination),
+    response: Response,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=10, ge=1, le=100),
+    tag: str | None = Query(default=None),
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user)
-) -> list[EntryOut]:
-    """分页列出数据，最新的在前。"""
+) -> PageOut[EntryOut]:
+    conditions = [Entry.owner_id == user.id]
+    if tag:
+        # tags 是 JSON 列（SQLite 存文本）；用 %"tag"% 匹配完整标签，避免 tag=go 误命中 golang
+        conditions.append(Entry.tags.cast(String).like(f'%"{tag}"%'))
+    total = (await db.execute(
+        select(func.count()).select_from(Entry).where(*conditions)
+    )).scalar_one()
     stmt = (
         select(Entry)
-        .where(Entry.owner_id == user.id)
-        .options(selectinload(Entry.owner))      # 预加载，避免 MissingGreenlet
+        .where(*conditions)
+        .options(selectinload(Entry.owner))  # 预加载，避免 MissingGreenlet
         .order_by(Entry.id.desc())
-        .offset(pagination.offset)
-        .limit(pagination.size)
+        .offset(skip)
+        .limit(limit)
     )
-    result = await db.execute(stmt)
-    return [to_out(e) for e in result.scalars().all()]
+    rows = (await db.execute(stmt)).scalars().all()
+    # 同时给按 header 分页的调用方留一份 total（REST 惯例）
+    response.headers["X-Total-Count"] = str(total)
+    return PageOut[EntryOut](items=[to_out(e) for e in rows], total=total, skip=skip, limit=limit)
 
 @router.get("/{entry_id}", response_model=EntryOut)
 async def get_entry(

@@ -3,8 +3,9 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 import MainLayout from './layouts/MainLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import LoginPage from './pages/LoginPage'
-import TaskListPage from './pages/TaskListPage'
-import TaskEditPage from './pages/TaskEditPage'
+import EntryListPage from './pages/EntryListPage'
+import EntryDetailPage from './pages/EntryDetailPage'
+import EntryCreatePage from './pages/EntryCreatePage'
 import NotFoundPage from './pages/NotFoundPage'
 
 export const router = createBrowserRouter([
@@ -15,13 +16,14 @@ export const router = createBrowserRouter([
         path: '/',
         element: <MainLayout />,
         children: [
-            { index: true, element: <Navigate to="/tasks" replace /> },
+            { index: true, element: <Navigate to="/entries" replace /> },
             {
-                path: 'tasks', // 注意：父级是 '/'，这里写相对路径即可
+                path: 'entries', // 注意：父级是 '/'，这里写相对路径即可
                 element: <ProtectedRoute />,
                 children: [
-                { index: true, element: <TaskListPage /> },
-                { path: ':id', element: <TaskEditPage /> }, 
+                    { index: true, element: <EntryListPage /> },
+                    { path: 'new', element: <EntryCreatePage /> },
+                    { path: ':id', element: <EntryDetailPage /> }, 
                 ],
             },
         ]
