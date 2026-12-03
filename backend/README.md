@@ -41,3 +41,10 @@
 - 数字对比：改代码后 build 从 62s → 1.8s（分层缓存命中）
 - 下周要做的：Day21 前端收尾，Day22 部署上线，Day23 开始 Next.js
 - 一句面试话术：TestClient 直接把请求喂给 ASGI 应用，不经过网络、不起容器，所以接口测试能在 1-2 秒内跑完；配合 dependency_overrides 可以做到每个用例独立数据库
+
+### Day21 · DevLog 前端收尾
+- 今天做成的事：Markdown 渲染（GFM+高亮+sanitize）、标签筛选、skip/limit 分页、三态全绿
+- 最大认知变化：sanitize 在前 highlight 在后——插件数组的顺序就是安全策略
+- 卡住的点 / 怎么解决的：__________
+- 项目状态：功能全部完成，后端冻结；明天部署上线
+- 一句面试话术：我不用 dangerouslySetInnerHTML 拼 HTML，而是走 react-markdown 的 AST 管线，sanitize 清洗在前、highlight 在后，从数据流上杜绝 XSS
