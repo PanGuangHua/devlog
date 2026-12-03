@@ -1,0 +1,2 @@
+ /* Tailwind v4 入口（v3 用户：改成 @tailwind base; @tailwind components; @tailwind utilities; 并走 PostCSS 方案） */
+ @import "tailwindcss";
