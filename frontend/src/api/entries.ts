@@ -2,23 +2,34 @@ import { http } from './http'
 import type { Entry, EntryPage, EntryCreate } from '../types'
 
 interface ListEntriesQuery {
-    skip?: number
-    limit?: number
-    tag?: string
+  skip?: number
+  limit?: number
+  tag?: string
 }
 
-export async function listEntries(params: ListEntriesQuery) : Promise<EntryPage>{
-    return http.get('/entries', { params })
+export function listEntries(params: ListEntriesQuery): Promise<EntryPage> {
+  return http.get<EntryPage>('/entries', { params })
 }
 
-export async function getEntry(id: number | string): Promise<Entry> { 
-    return http.get(`/entries/${id}`) 
+export function getEntry(id: number | string): Promise<Entry> {
+  return http.get<Entry>(`/entries/${id}`)
 }
 
-export async function deleteEntry(id: number): Promise<void> { 
-    return http.delete(`/entries/${id}`) 
-}
-export async function createEntry(payload: EntryCreate): Promise<Entry> {
-  return http.post('/entries', payload)
+export function deleteEntry(id: number | string): Promise<void> {
+  return http.delete<void>(`/entries/${id}`)
 }
 
+export function createEntry(payload: EntryCreate): Promise<Entry> {
+  return http.post<Entry>('/entries', payload)
+}
+
+export function updateEntry(
+  id: number | string,
+  payload: Partial<EntryCreate>,
+): Promise<Entry> {
+  return http.patch<Entry>(`/entries/${id}`, payload)
+}
+
+export function listTags(): Promise<string[]> {
+  return http.get<string[]>('/entries/tags')
+}

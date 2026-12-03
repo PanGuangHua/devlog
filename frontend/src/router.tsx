@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage'
 import EntryListPage from './pages/EntryListPage'
 import EntryDetailPage from './pages/EntryDetailPage'
 import EntryCreatePage from './pages/EntryCreatePage'
+import EntryEditPage from './pages/EntryEditPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 export const router = createBrowserRouter([
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
                     { index: true, element: <EntryListPage /> },
                     { path: 'new', element: <EntryCreatePage /> },
                     { path: ':id', element: <EntryDetailPage /> }, 
+                    { path: ':id/edit', element: <EntryEditPage /> }, 
                 ],
             },
         ]

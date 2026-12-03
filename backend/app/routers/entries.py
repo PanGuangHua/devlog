@@ -71,6 +71,22 @@ async def list_entries(
     response.headers["X-Total-Count"] = str(total)
     return PageOut[EntryOut](items=[to_out(e) for e in rows], total=total, skip=skip, limit=limit)
 
+@router.get("/tags", response_model=list[str])
+async def list_tags(
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> list[str]:
+    """返回当前用户的全量标签（去重 + 排序）。"""
+    result = await db.execute(
+        select(Entry.tags).where(Entry.owner_id == user.id)
+    )
+    # 每行是一个 JSON 数组，如 ["react", "git"]，摊平后去重
+    all_tags: set[str] = set()
+    for row_tags in result.scalars():
+        if row_tags:
+            all_tags.update(row_tags)
+    return sorted(all_tags)
+
 @router.get("/{entry_id}", response_model=EntryOut)
 async def get_entry(
     entry_id: int, 

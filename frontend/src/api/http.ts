@@ -1,39 +1,80 @@
-import axios from 'axios'
+import axios, { type AxiosRequestConfig, type AxiosResponse } from 'axios'
 
 export const TOKEN_KEY = "access_token"
 
-export const http = axios.create({
-    baseURL: '/api',        // 开发时由 Vite proxy 转发到 8000
-    timeout: 10000,
+/** 后端统一错误结构 */
+interface ApiErrorBody {
+  code: number
+  message: string,
+  data: null,
+}
+
+const instance = axios.create({
+  baseURL: '/api',  // 开发时由 Vite proxy 转发到 xxxx
+  timeout: 10000,
 })
 
-// 请求拦截器：每个请求自动带 token
-http.interceptors.request.use((config) => {
-    const token = localStorage.getItem(TOKEN_KEY)
-    if(token){
-        config.headers.Authorization =  `Bearer ${token}`
-    }
-    return config
+// ── 请求拦截器：自动携带 token ──
+instance.interceptors.request.use(config => {
+  const token = localStorage.getItem(TOKEN_KEY)
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
 })
 
-// 响应拦截器：401 清 token 并跳登录
-http.interceptors.response.use(
-    (res) => {
-        const body = res.data
-        // 后端错误结构带 code，成功结构是裸数据
-        if (body && typeof body === 'object' && 'code' in body) {
-            if (body.code !== 0) return Promise.reject(new Error(body.message))
-            return body.data
+// ── 响应拦截器：拆包 + 业务code处理
+instance.interceptors.response.use(
+  (res: AxiosResponse) => {
+    const body = res.data
+    // 若后端是全 200 模式下，body 必然是 { code, message?, data? } 结构
+    if (body && typeof body === 'object' && 'code' in body) {
+        // if (body.code !== 0) {
+        //     return Promise.reject(new Error(body.message ?? '请求失败'))
+        // }
+        // return body.data
+        const errBody = body as ApiErrorBody
+        if (errBody.code !== 0) {
+            return Promise.reject(new Error(errBody.message))
         }
-        return body
-    }, 
-    (err) => {
-        if (err.response?.status === 401) {
-            localStorage.removeItem(TOKEN_KEY)
-            if (!location.pathname.startsWith('/login')) {
-                location.href = '/login'
-            }
-        }
-        return Promise.reject(err)
+        return errBody.data ?? body // 带 code:0 的包装成功态
     }
+    return body // 裸数据
+  },
+  err => {
+    // 只剩网络层错误：超时、断网、CORS、401
+    if (err.response?.status === 401) {
+      localStorage.removeItem(TOKEN_KEY)
+      // 避免在登录页自身触发跳转死循环
+      if (!location.pathname.startsWith('/login')) location.href = '/login'
+    }
+    return Promise.reject(err)
+  },
 )
+
+/**
+ * 类型安全的请求封装。
+ * 因为响应拦截器已经拆掉了 AxiosResponse 外壳，直接返回裸 data，
+ * 这里的泛型 T 直接就是业务层拿到的真实类型。
+ */
+function request<T>(config: AxiosRequestConfig): Promise<T> {
+  return instance.request(config) as Promise<T>
+}
+
+export const http = {
+  get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+    return request<T>({ ...config, url, method: 'GET' })
+  },
+  post<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+    return request<T>({ ...config, url, method: 'POST', data })
+  },
+  put<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+    return request<T>({ ...config, url, method: 'PUT', data })
+  },
+  patch<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+    return request<T>({ ...config, url, method: 'PATCH', data })
+  },
+  delete<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+    return request<T>({ ...config, url, method: 'DELETE' })
+  },
+}

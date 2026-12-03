@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { listEntries } from '../api/entries'
+import { listEntries, listTags } from '../api/entries'
 import type { Entry, EntryPage } from '../types'
 import TagFilter from '../components/TagFilter'
 import Pagination from '../components/Pagination'
@@ -10,6 +10,7 @@ const PAGE_SIZE = 5
 function EntryListPage() {
   const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading')
   const [pageData, setPageData] = useState<EntryPage | null>(null)
+  const [allTags, setAllTags] = useState<string[]>([])
   const [skip, setSkip] = useState(0)
   const [activeTag, setActiveTag] = useState<string | null>(null)
   const [errorMsg, setErrorMsg] = useState('')
@@ -28,7 +29,14 @@ function EntryListPage() {
 
   useEffect(() => { void load(skip, activeTag) }, [skip, activeTag, load])
 
-  const tags: string[] = pageData?.items.flatMap(e => e.tags) ?? []
+  // 全量标签
+  useEffect(() => {
+    listTags()
+      .then(data => {
+        setAllTags(data)
+      })
+      .catch(() => { /* 标签拉失败静默，不影响列表 */ })
+  }, [])
 
   return (
     <div className="relative z-0 mx-auto w-full max-w-2xl space-y-5 px-6 py-8">
@@ -43,7 +51,7 @@ function EntryListPage() {
         </Link>
       </div>
 
-      <TagFilter tags={tags} active={activeTag} onSelect={t => { setActiveTag(t); setSkip(0) }} />
+      <TagFilter tags={allTags} active={activeTag} onSelect={t => { setActiveTag(t); setSkip(0) }} />
 
       {/* Loading 骨架 */}
       {status === 'loading' && (

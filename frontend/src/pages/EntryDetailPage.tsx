@@ -20,9 +20,14 @@ function EntryDetailPage() {
 
   async function handleDelete() {
     if (!entry || !window.confirm('确认删除这条日志？')) return
-    await deleteEntry(entry.id)
-    navigate('/entries')
+    try {
+      await deleteEntry(entry.id)
+      navigate('/entries')
+    } catch {
+      alert('删除失败，请重试')
+    }
   }
+
 
   if (status === 'loading')
     return <p className="p-8 text-center text-sm text-slate-400">加载中…</p>
@@ -37,15 +42,24 @@ function EntryDetailPage() {
 
   return (
     <article className="relative z-0 mx-auto w-full max-w-2xl space-y-5 px-6 py-8">
-      {/* 标题 + 删除 */}
+      {/* 标题 + 操作按钮 */}
       <div className="flex items-start justify-between gap-4">
         <h1 className="text-xl font-bold text-white">{entry!.title}</h1>
-        <button
-          onClick={handleDelete}
-          className="shrink-0 rounded-lg border border-red-500/30 px-3 py-1 text-xs text-red-400 transition hover:bg-red-500/10 hover:text-red-300"
-        >
-          删除
-        </button>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <Link
+            to={`/entries/${entry!.id}/edit`}
+            className="rounded-lg border border-indigo-500/40 px-3 py-1 text-xs text-indigo-400 transition hover:bg-indigo-500/10 hover:text-indigo-300"
+          >
+            编辑
+          </Link>
+          <button
+            onClick={handleDelete}
+            className="rounded-lg border border-red-500/30 px-3 py-1 text-xs text-red-400 transition hover:bg-red-500/10 hover:text-red-300"
+          >
+            删除
+          </button>
+        </div>
       </div>
 
       {/* 元信息 */}
