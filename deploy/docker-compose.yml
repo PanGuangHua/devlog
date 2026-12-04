@@ -11,12 +11,6 @@ services:
     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
     expose:
       - "8000"                     # 仅容器网络内可见
-    healthcheck:
-      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/openapi.json')\" || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 6
-      start_period: 20s
 
   nginx:
     image: nginx:1.27-alpine
@@ -29,7 +23,6 @@ services:
       - ../frontend/dist:/usr/share/nginx/html:ro   # 备用静态托管（要先 build 前端）
     depends_on:
       api:
-        condition: service_healthy     # 等 api 真起来再启动
 
 volumes:
   devlog_data:
