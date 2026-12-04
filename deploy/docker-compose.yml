@@ -22,7 +22,7 @@ services:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - ../frontend/dist:/usr/share/nginx/html:ro   # 备用静态托管（要先 build 前端）
     depends_on:
-      api:
+      - api                        # 短格式：保证 api 先启动，nginx 才能解析到它
 
 volumes:
   devlog_data:
