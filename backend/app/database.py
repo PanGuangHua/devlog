@@ -13,7 +13,7 @@ def _async_url(url: str) -> str:
 # SQLite 用 aiosqlite 时不需要 check_same_thread（异步驱动自己管）
 engine = create_async_engine(
     _async_url(settings.database_url),
-    echo=True,   # 想看 SQL 就改 True
+    echo=False,   # 想看 SQL 就改 True
 )
 
 SessionLocal = async_sessionmaker(
