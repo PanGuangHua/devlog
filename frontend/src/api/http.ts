@@ -10,7 +10,7 @@ interface ApiErrorBody {
 }
 
 const instance = axios.create({
-  baseURL: '/api',  // 开发时由 Vite proxy 转发到 xxxx
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',  // 生产用绝对地址，开发回落 proxy
   timeout: 10000,
 })
 

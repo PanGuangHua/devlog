@@ -48,3 +48,11 @@
 - 卡住的点 / 怎么解决的：__________
 - 项目状态：功能全部完成，后端冻结；明天部署上线
 - 一句面试话术：我不用 dangerouslySetInnerHTML 拼 HTML，而是走 react-markdown 的 AST 管线，sanitize 清洗在前、highlight 在后，从数据流上杜绝 XSS
+
+### Day22 · DevLog 上线
+- 在线地址：https://devlog-xxx.vercel.app （前端）/ http://<IP>/health（后端反代）
+- 今天做成的事：买服务器→SSH→换源→Docker→compose（api+nginx）→Vercel→安全检查 7 项
+- 卡住的点：__________（大概率是 502 或安全组）
+- 怎么解决的：__________
+- 最值钱的一课：502 的排查顺序是「容器状态 → 容器日志 → 服务名解析 → 防火墙」，一层层来不猜
+- 一句面试话术：我的部署是「静态前端上 CDN、API 上 Docker Compose、Nginx 做统一入口和反代」，数据库用命名卷持久化并用 sqlite3 .backup 每日在线备份
