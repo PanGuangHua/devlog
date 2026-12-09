@@ -3,13 +3,8 @@ import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../store/useAuthStore'
-
-interface LoginForm {
-  username: string
-  password: string
-}
-
-type FormErrors = Partial<Record<keyof LoginForm, string>>
+import { validateLogin } from '../utils/validate'
+import type { LoginForm, FormErrors } from '../utils/validate'
 
 function LoginPage() {
   const [form, setForm] = useState<LoginForm>({ username: '', password: '' })
@@ -27,20 +22,11 @@ function LoginPage() {
     setErrors((prev) => (prev[name as keyof LoginForm] ? { ...prev, [name]: undefined } : prev))
   }
 
-  function validate(f: LoginForm): FormErrors {
-    const errs: FormErrors = {}
-    if (!f.username.trim()) errs.username = '用户名必填'
-    else if (f.username.trim().length < 3) errs.username = '用户名至少 3 个字符'
-    if (!f.password.trim()) errs.password = '密码必填'
-    else if (f.password.trim().length < 6) errs.password = '密码至少 6 位'
-    return errs
-  }
-
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     if (submitting) return
 
-    const errs = validate(form)
+    const errs = validateLogin(form)
     setErrors(errs)
     if (Object.keys(errs).length > 0) return
 

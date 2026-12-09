@@ -12,6 +12,7 @@ from .models import User
 from .security import decode_token
 
 # tokenUrl 主要给 Swagger 文档用 ：/docs 右上角的 Authorize 按钮点击后，会去请求 /api/auth/login 拿 token
+# 它是一个"令牌提取器"——从 HTTP 请求头里把 Bearer <token> 中的 token 拿出来
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
 CREDENTIALS_ERROR = HTTPException(
