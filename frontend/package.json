@@ -11,7 +11,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:coverage:core": "vitest run --coverage --coverage.include=src/utils/** --coverage.include=src/store/** --coverage.include=src/components/ProtectedRoute.tsx --coverage.include=src/pages/LoginPage.tsx --coverage.include=src/api/http.ts"
+    "test:coverage:core": "vitest run --coverage --coverage.include=src/utils/** --coverage.include=src/store/** --coverage.include=src/components/ProtectedRoute.tsx --coverage.include=src/pages/LoginPage.tsx --coverage.include=src/api/http.ts",
+    "test:e2e": "playwright test",
+    "test:e2e:debug": "playwright test --debug",
+    "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -29,6 +32,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.2",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",

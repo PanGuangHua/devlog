@@ -9,7 +9,6 @@ lerna-debug.log*
 
 node_modules
 dist
-coverage
 dist-ssr
 *.local
 
@@ -44,3 +43,7 @@ __pycache__/
 
 Thumbs.db
 .vscode/
+
+coverage/
+playwright-report/
+test-results/
